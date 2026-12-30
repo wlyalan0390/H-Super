@@ -5,7 +5,7 @@
 # H-Super
 
 **A tiny, fast alternative to HONOR & HUAWEI PC Manager.**<br>
-One ~3.3 MB exe in English, Russian, and Simplified Chinese. No background services, no telemetry, no ads, ~0.2 MB trimmed working set in the tray.
+One ~3.3 MB exe in English, Russian, Simplified Chinese, and Traditional Chinese. No background services, no telemetry, no ads, ~0.2 MB trimmed working set in the tray.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-0b7a6b?style=flat-square)](LICENSE)
 ![Windows 11](https://img.shields.io/badge/Windows-11%20x64-0078d4?style=flat-square)
@@ -25,7 +25,7 @@ One ~3.3 MB exe in English, Russian, and Simplified Chinese. No background servi
 - **Tiny and quiet:** one ~3.3 MB native Rust executable (`HSuper.exe`; uses the system Windows App Runtime 2.x package). Uses a persistent WMI session, backs off sensor polling when idle, runs in Windows 11 Efficiency Mode (EcoQoS) in the tray, and trims its working set to ~0.2 MB.
 - **Broad laptop support (2019–2026):** verified across modern **HONOR MagicBook** (including Core Ultra + RTX dGPU models with Hunter mode & GPU MUX) and older **HONOR** laptops on the HUAWEI PC Manager platform (`HBB-WX9`, `HwOsd` WMI/OSD events, HID PnP touchpad fallback, EC-only keyboard backlight auto-detection); **HUAWEI MateBook** compatibility uses the same `HwOsd` / Win32 / HID stack *(community reports welcome)*.
 - **Private:** no telemetry, no accounts, no ads, no silent auto-downloads. Network requests happen only when you check for driver updates on the Drivers page or via the weekly GitHub release check (enabled by default; toggleable anytime in **Settings**).
-- **Speaks your language:** English, Russian (`ru`), and Simplified Chinese (`zh`), following Windows or your choice in Settings.
+- **Speaks your language:** English, Russian (`ru`), Simplified Chinese (`zh`), and Traditional Chinese (`zh-TW`), following Windows or your choice in Settings.
 - **Self-healing:** detects missing admin rights or missing OEM WMI driver (`HnOsd`/`HwOsd`), auto-repairs broken Task Scheduler tasks, re-applies BIOS/EC settings after sleep/hibernate resume, logs panics and shutdowns, and adapts UI controls to your laptop's actual BIOS capabilities.
 - **Tested:** 194 automated unit tests (covering BIOS encoding, fan curves, model-specific power limits, NVAPI/NVML/battery/Wi-Fi/WTS ABI layouts, dGPU `D0`/`D3cold` power state parsing, CPU Turbo/iGPU/shadow boost curves, metrics PNG rasterizer & CSV logging, Win-key lock & 1–3 key chord hooks, audio endpoint sorting, DDC/CI scaling, tray menu routing, CLI flags, HKCU registry export >4 KB & backup key allow-list parity, OEM service & download/nested-zip/date-firmware/authenticode safety filters, diagnostics privacy, i18n key parity, and SHA-256/semver update checks) plus a built-in `--self-test` mode.
 

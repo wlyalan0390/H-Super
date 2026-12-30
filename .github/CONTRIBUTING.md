@@ -35,7 +35,7 @@ cargo build --release
 - Keep PRs focused on one topic and explain what hardware you tested on.
 - Run `cargo test` and `cargo build --release` and ensure **zero compiler warnings**.
 - Add unit tests for pure logic, parsers, encoders, and FFI struct layouts.
-- When adding or editing user-visible strings (`t("...")` or `tf("...", &[...])`), update both `assets/i18n/ru.json` and `assets/i18n/zh.json`. The unit test `all_t_and_tf_keys_in_src_exist_in_ru_and_zh` enforces full parity automatically.
+- When adding or editing user-visible strings (`t("...")` or `tf("...", &[...])`), update `assets/i18n/ru.json`, `assets/i18n/zh.json`, and `assets/i18n/zh-TW.json`. The unit tests in `src/i18n.rs` enforce full parity automatically.
 - Before a release or after touching hardware code, walk through [docs/HARDWARE_TEST.md](../docs/HARDWARE_TEST.md).
 
 ## Releasing

@@ -1363,7 +1363,7 @@ impl MainWindow {
                 choice_row(
                     &t("Same as Windows"),
                     Some(&t(
-                        "Russian or Simplified Chinese when Windows uses it, otherwise English.",
+                        "Russian, Simplified Chinese or Traditional Chinese when Windows uses it, otherwise English.",
                     )),
                     lang == "Auto",
                     c,
@@ -1389,6 +1389,13 @@ impl MainWindow {
                     lang == "Chinese",
                     c,
                     ctx.message(MainMsg::LangSelect("Chinese")),
+                ),
+                choice_row(
+                    "繁體中文",
+                    None,
+                    lang == "TraditionalChinese",
+                    c,
+                    ctx.message(MainMsg::LangSelect("TraditionalChinese")),
                 ),
             ],
             c,

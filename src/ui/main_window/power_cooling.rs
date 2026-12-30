@@ -458,28 +458,56 @@ impl MainWindow {
                 cur == Some("Home"),
                 c,
                 ctx.message(MainMsg::ChargePreset("Home")),
-            ),
+            )
+            .tooltip_with(detail_tooltip(
+                &t("Home · 40–70%"),
+                &t("Layer: Hardware EC battery threshold (stops at 70%, resumes below 40%)"),
+                &t("Battery wear: lowest · Unplugged runtime: shorter (~70% reserve)"),
+                &t("Best for desk use when plugged in almost all day."),
+                c,
+            )),
             choice_row(
                 &t("Office · 70–90%"),
                 Some(&t("More charge for meetings away from the desk, still easier on the battery.")),
                 cur == Some("Office"),
                 c,
                 ctx.message(MainMsg::ChargePreset("Office")),
-            ),
+            )
+            .tooltip_with(detail_tooltip(
+                &t("Office · 70–90%"),
+                &t("Layer: Hardware EC battery threshold (stops at 90%, resumes below 70%)"),
+                &t("Battery wear: low · Unplugged runtime: long (~90% reserve)"),
+                &t("Best for hybrid desk and meeting days with occasional unplugging."),
+                c,
+            )),
             choice_row(
                 &t("Travel · 95–100%"),
                 Some(&t("Full battery for a day on the road.")),
                 cur == Some("Travel"),
                 c,
                 ctx.message(MainMsg::ChargePreset("Travel")),
-            ),
+            )
+            .tooltip_with(detail_tooltip(
+                &t("Travel · 95–100%"),
+                &t("Layer: Hardware EC battery threshold (tops up to 100%, resumes below 95%)"),
+                &t("Battery wear: moderate · Unplugged runtime: maximum"),
+                &t("Best for travel days; avoids constant trickle-charging between 95% and 100%."),
+                c,
+            )),
             choice_row(
                 &t("Off · always 100%"),
                 Some(&t("No limit: the battery charges fully every time.")),
                 cur == Some("Off"),
                 c,
                 ctx.message(MainMsg::ChargePreset("Off")),
-            ),
+            )
+            .tooltip_with(detail_tooltip(
+                &t("Off · always 100%"),
+                &t("Layer: Hardware EC battery threshold disabled"),
+                &t("Battery wear: fastest if always plugged in · Unplugged runtime: maximum"),
+                &t("Tip: use Home or Office plus \"Charge to 100% once\" before trips instead."),
+                c,
+            )),
         ];
 
         let usable_once = s.charge.once
@@ -710,7 +738,14 @@ impl MainWindow {
                     p.honor_mode == "Smart",
                     c,
                     ctx.message(MainMsg::PerfMode("Smart")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Balanced§honor"),
+                    &t("Layer: BIOS hardware power limits & fan curve (Fn+P)"),
+                    &t("Speed: balanced · Heat & fan: quiet to moderate · Works on AC and battery"),
+                    &t("Recommended daily default; pairs smoothly with any Windows power mode."),
+                    c,
+                )),
                 choice_row(
                     &t("Performance§honor"),
                     Some(&t(
@@ -719,18 +754,34 @@ impl MainWindow {
                     p.honor_mode == "Performance",
                     c,
                     ctx.message(MainMsg::PerfMode("Performance")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Performance§honor"),
+                    &t("Layer: BIOS hardware power limits & fan curve (Fn+P)"),
+                    &t("Speed: high sustained wattage · Heat & fan: noticeably louder & warmer"),
+                    &t("Requires AC power and at least 20% battery. Best for compiling, rendering, or gaming."),
+                    c,
+                )),
             ];
             if p.hunter_supported {
-                perf_rows.push(choice_row(
-                    &t("Hunter"),
-                    Some(&t(
-                        "Maximum performance mode on models with 3 modes (Fn+P).",
+                perf_rows.push(
+                    choice_row(
+                        &t("Hunter"),
+                        Some(&t(
+                            "Maximum performance mode on models with 3 modes (Fn+P).",
+                        )),
+                        p.honor_mode == "Hunter",
+                        c,
+                        ctx.message(MainMsg::PerfMode("Hunter")),
+                    )
+                    .tooltip_with(detail_tooltip(
+                        &t("Hunter"),
+                        &t("Layer: BIOS maximum power limits & aggressive fan curve (Fn+P)"),
+                        &t("Speed: maximum CPU + dGPU headroom · Heat & fan: highest noise & heat"),
+                        &t("Requires original high-wattage charger and at least 20% battery. Best for demanding 3D games."),
+                        c,
                     )),
-                    p.honor_mode == "Hunter",
-                    c,
-                    ctx.message(MainMsg::PerfMode("Hunter")),
-                ));
+                );
             }
             out.push(grouped_card_with_dividers(perf_rows, c));
 
@@ -787,7 +838,14 @@ impl MainWindow {
                         win_cur == "Efficiency",
                         c,
                         ctx.message(MainMsg::WinPowerMode("Efficiency")),
-                    ),
+                    )
+                    .tooltip_with(detail_tooltip(
+                        &t("Best power efficiency"),
+                        &t("Layer: Windows OS CPU boost & scheduler (saved separately for AC & battery)"),
+                        &t("Speed: conservative boost · Heat & fan: coolest & quietest · Battery: longest"),
+                        &t("Best on battery for browsing, documents, and video playback."),
+                        c,
+                    )),
                     choice_row(
                         &t("Balanced"),
                         Some(&t(
@@ -796,7 +854,14 @@ impl MainWindow {
                         win_cur == "Balanced",
                         c,
                         ctx.message(MainMsg::WinPowerMode("Balanced")),
-                    ),
+                    )
+                    .tooltip_with(detail_tooltip(
+                        &t("Balanced"),
+                        &t("Layer: Windows OS CPU boost & scheduler (saved separately for AC & battery)"),
+                        &t("Speed: ramps up on demand · Heat & fan: moderate · Battery: well-balanced"),
+                        &t("Best all-round OS setting; lets BIOS Fn+P handle peak hardware wattage."),
+                        c,
+                    )),
                     choice_row(
                         &t("Best performance"),
                         Some(&t(
@@ -805,7 +870,14 @@ impl MainWindow {
                         win_cur == "Performance",
                         c,
                         ctx.message(MainMsg::WinPowerMode("Performance")),
-                    ),
+                    )
+                    .tooltip_with(detail_tooltip(
+                        &t("Best performance"),
+                        &t("Layer: Windows OS CPU boost & scheduler (saved separately for AC & battery)"),
+                        &t("Speed: instant boost & lowest latency · Heat & fan: warmer · Battery: shortest"),
+                        &t("Best on AC for heavy workloads or gaming; avoid on battery for longer runtime."),
+                        c,
+                    )),
                 ],
                 c,
             ));
@@ -830,28 +902,56 @@ impl MainWindow {
                     cur_turbo == "full",
                     c,
                     ctx.message(MainMsg::CpuTurboMode("full")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Full"),
+                    &t("Layer: Windows CPU Turbo Boost policy (unrestricted peak clock)"),
+                    &t("Single-core speed: maximum · Heat & fan: spikes higher under bursts"),
+                    &t("Best for short bursty tasks, compiling, and CPU-bound workloads on AC."),
+                    c,
+                )),
                 choice_row(
                     &t("Gaming (≤ 3.6 GHz)"),
                     Some(&t("Caps peak CPU frequency to cut heat and fan noise without hurting game smoothness.")),
                     cur_turbo == "gaming",
                     c,
                     ctx.message(MainMsg::CpuTurboMode("gaming")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Gaming (≤ 3.6 GHz)"),
+                    &t("Layer: Windows CPU frequency cap (≤ 3.6 GHz ceiling)"),
+                    &t("Gaming FPS: nearly unchanged · Heat & fan: much cooler and quieter"),
+                    &t("Prevents CPU thermal throttling and leaves more thermal headroom for the GPU."),
+                    c,
+                )),
                 choice_row(
                     &t("Efficient"),
                     Some(&t("Boosts only when needed for cooler, quieter everyday use.")),
                     cur_turbo == "efficient",
                     c,
                     ctx.message(MainMsg::CpuTurboMode("efficient")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Efficient"),
+                    &t("Layer: Windows CPU Turbo Boost policy (Efficient Aggressive)"),
+                    &t("Speed: boosts only under real load · Heat & fan: cooler idle & light use"),
+                    &t("Great everyday balance for thin-and-light laptops to curb sudden fan spin-ups."),
+                    c,
+                )),
                 choice_row(
                     &t("Off"),
                     Some(&t("Disables CPU Turbo Boost for lowest temperatures and longest battery life.")),
                     cur_turbo == "off",
                     c,
                     ctx.message(MainMsg::CpuTurboMode("off")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Off"),
+                    &t("Layer: Windows CPU Turbo Boost disabled (base clock only)"),
+                    &t("Speed: lower peak bursts · Heat & fan: silent & coolest · Battery: longest"),
+                    &t("Best for silent reading, meetings, or stretching battery life on the road."),
+                    c,
+                )),
             ],
             c,
         ));
@@ -869,14 +969,28 @@ impl MainWindow {
                     cur_igpu == "battery",
                     c,
                     ctx.message(MainMsg::IgpuMode("battery")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Max battery"),
+                    &t("Layer: Integrated GPU power profile (Intel / AMD power plan)"),
+                    &t("Graphics clocks: power-saving · Battery: saves extra watts during light use"),
+                    &t("Best on battery for office work, coding, and web browsing."),
+                    c,
+                )),
                 choice_row(
                     &t("Balanced"),
                     None,
                     cur_igpu == "balanced",
                     c,
                     ctx.message(MainMsg::IgpuMode("balanced")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Balanced"),
+                    &t("Layer: Integrated GPU power profile (Intel / AMD power plan)"),
+                    &t("Graphics clocks: scales dynamically · Battery: moderate draw"),
+                    &t("Default choice for smooth desktop animations and video playback without extra heat."),
+                    c,
+                )),
                 choice_row(
                     &t("Max performance"),
                     Some(&t(
@@ -885,7 +999,14 @@ impl MainWindow {
                     cur_igpu == "performance",
                     c,
                     ctx.message(MainMsg::IgpuMode("performance")),
-                ),
+                )
+                .tooltip_with(detail_tooltip(
+                    &t("Max performance"),
+                    &t("Layer: Integrated GPU power profile (Intel / AMD power plan)"),
+                    &t("Graphics clocks: stays higher · Heat & battery: higher idle power draw"),
+                    &t("Best for light games, GPU-accelerated design apps, or high-Hz displays on iGPU."),
+                    c,
+                )),
             ],
             c,
         ));
@@ -900,7 +1021,14 @@ impl MainWindow {
                 true,
                 c,
                 ctx.callback(MainMsg::TogglePowerUnlock),
-            )]));
+            )
+            .tooltip_with(detail_tooltip(
+                &t("BIOS Power Unlock"),
+                &t("Layer: Extended BIOS TDP ceiling (0x04 0x0F)"),
+                &t("Sustained power: raises OEM wattage cap · Heat & fan: runs significantly hotter"),
+                &t("Only on supported models. Keep off unless you actively need extra sustained CPU/GPU wattage."),
+                c,
+            ))]));
         }
 
         // App Auto-Profiles (.exe)
