@@ -712,3 +712,43 @@ pub(crate) fn button_row(
         .children((text_col, btn))
         .into()
 }
+
+pub(crate) fn detail_tooltip(
+    title: &str,
+    scope: &str,
+    tradeoff: &str,
+    note: &str,
+    c: UiColors,
+) -> Tooltip {
+    let rows: Vec<View> = vec![
+        TextBlock::new()
+            .text(title)
+            .font_size(13.0)
+            .font_weight(FontWeight::SEMI_BOLD)
+            .text_wrapping(TextWrapping::Wrap)
+            .into(),
+        TextBlock::new()
+            .text(scope)
+            .font_size(12.0)
+            .foreground(c.accent)
+            .text_wrapping(TextWrapping::Wrap)
+            .into(),
+        TextBlock::new()
+            .text(tradeoff)
+            .font_size(12.0)
+            .foreground(c.secondary)
+            .text_wrapping(TextWrapping::Wrap)
+            .into(),
+        TextBlock::new()
+            .text(note)
+            .font_size(12.0)
+            .foreground(c.tertiary)
+            .text_wrapping(TextWrapping::Wrap)
+            .into(),
+    ];
+    let content = StackPanel::new()
+        .spacing(4.0)
+        .max_width(320.0)
+        .children(rows);
+    Tooltip::rich(content).placement(TooltipPlacement::Mouse)
+}
