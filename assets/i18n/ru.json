@@ -249,7 +249,7 @@
   "Restoring drivers…": "Восстановление драйверов…",
   "Restoring the display colors…": "Восстановление цветов дисплея…",
   "Running without admin rights: fans, temperatures and BIOS features are off. This starts the app again with them.": "Приложение работает без прав администратора: вентиляторы, температуры и функции BIOS недоступны. Команда перезапустит приложение с правами администратора.",
-  "Russian or Simplified Chinese when Windows uses it, otherwise English.": "Русский или китайский (упрощённое письмо), если он используется в Windows, иначе английский.",
+  "Russian, Simplified Chinese or Traditional Chinese when Windows uses it, otherwise English.": "Русский, упрощённый или традиционный китайский, если он используется в Windows, иначе английский.",
   "Same as Windows": "Как в Windows",
   "Save a backup of all drivers to\n{0}?": "Сохранить резервную копию всех драйверов в\n{0}?",
   "Save driver": "Сохранить драйвер",

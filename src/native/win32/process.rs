@@ -352,10 +352,27 @@ pub fn is_russian_ui() -> bool {
     (lang & 0x3FF) == 0x19 // LANG_RUSSIAN
 }
 
+pub fn is_traditional_chinese_ui() -> bool {
+    use windows::Win32::Globalization::GetUserDefaultUILanguage;
+    let lang = unsafe { GetUserDefaultUILanguage() };
+    is_traditional_chinese_langid(lang)
+}
+
 pub fn is_chinese_ui() -> bool {
     use windows::Win32::Globalization::GetUserDefaultUILanguage;
     let lang = unsafe { GetUserDefaultUILanguage() };
     (lang & 0x3FF) == 0x04 // LANG_CHINESE
+}
+
+fn is_traditional_chinese_langid(lang: u16) -> bool {
+    if (lang & 0x3FF) != 0x04 {
+        return false; // not LANG_CHINESE
+    }
+    let sublang = lang >> 10;
+    // SUBLANG_CHINESE_TRADITIONAL (0x01 = zh-TW),
+    // SUBLANG_CHINESE_HONGKONG (0x03 = zh-HK),
+    // SUBLANG_CHINESE_MACAU (0x05 = zh-MO)
+    matches!(sublang, 0x01 | 0x03 | 0x05)
 }
 
 impl Drop for SingleInstanceGuard {
@@ -677,5 +694,16 @@ mod tests {
             std::mem::offset_of!(WtsInfoExLevel1Header, session_flags),
             8
         );
+    }
+
+    #[test]
+    fn detects_traditional_vs_simplified_chinese_langids() {
+        assert!(is_traditional_chinese_langid(0x0404)); // zh-TW
+        assert!(is_traditional_chinese_langid(0x0C04)); // zh-HK
+        assert!(is_traditional_chinese_langid(0x1404)); // zh-MO
+        assert!(!is_traditional_chinese_langid(0x0804)); // zh-CN
+        assert!(!is_traditional_chinese_langid(0x1004)); // zh-SG
+        assert!(!is_traditional_chinese_langid(0x0409)); // en-US
+        assert!(!is_traditional_chinese_langid(0x0419)); // ru-RU
     }
 }

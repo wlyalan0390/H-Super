@@ -4,6 +4,7 @@ use std::sync::OnceLock;
 
 static RU_TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
 static ZH_TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
+static ZH_TW_TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
 
 fn parse_table(raw: &str) -> HashMap<String, String> {
     serde_json::from_str::<HashMap<String, String>>(raw).unwrap_or_default()
@@ -15,10 +16,13 @@ pub fn resolved_lang() -> &'static str {
     match pref.as_str() {
         "Russian" => "ru",
         "Chinese" => "zh",
+        "TraditionalChinese" => "zh-TW",
         "English" => "en",
         _ => {
             if win32::is_russian_ui() {
                 "ru"
+            } else if win32::is_traditional_chinese_ui() {
+                "zh-TW"
             } else if win32::is_chinese_ui() {
                 "zh"
             } else {
@@ -40,6 +44,9 @@ pub fn t(key: &str) -> String {
     let table = match lang {
         "ru" => Some(RU_TABLE.get_or_init(|| parse_table(include_str!("../assets/i18n/ru.json")))),
         "zh" => Some(ZH_TABLE.get_or_init(|| parse_table(include_str!("../assets/i18n/zh.json")))),
+        "zh-TW" => Some(
+            ZH_TW_TABLE.get_or_init(|| parse_table(include_str!("../assets/i18n/zh-TW.json"))),
+        ),
         _ => None,
     };
     if let Some(map) = table {
@@ -85,22 +92,20 @@ mod tests {
     }
 
     #[test]
-    fn ru_and_zh_tables_parse_non_empty() {
-        let ru = parse_table(include_str!("../assets/i18n/ru.json"));
-        let zh = parse_table(include_str!("../assets/i18n/zh.json"));
-        assert!(ru.len() > 100);
-        assert!(zh.len() > 100);
-        for (k, v) in &ru {
-            assert!(
-                !v.trim().is_empty(),
-                "Empty Russian translation for key: {k}"
-            );
-        }
-        for (k, v) in &zh {
-            assert!(
-                !v.trim().is_empty(),
-                "Empty Chinese translation for key: {k}"
-            );
+    fn i18n_tables_parse_non_empty() {
+        for (lang, raw) in [
+            ("ru", include_str!("../assets/i18n/ru.json")),
+            ("zh", include_str!("../assets/i18n/zh.json")),
+            ("zh-TW", include_str!("../assets/i18n/zh-TW.json")),
+        ] {
+            let map = parse_table(raw);
+            assert!(map.len() > 100, "{lang}.json parsed too few entries");
+            for (k, v) in &map {
+                assert!(
+                    !v.trim().is_empty(),
+                    "Empty {lang} translation for key: {k}"
+                );
+            }
         }
     }
 
@@ -109,6 +114,7 @@ mod tests {
         for (lang, raw) in [
             ("ru", include_str!("../assets/i18n/ru.json")),
             ("zh", include_str!("../assets/i18n/zh.json")),
+            ("zh-TW", include_str!("../assets/i18n/zh-TW.json")),
         ] {
             let mut seen = std::collections::HashSet::new();
             for line in raw.lines() {
@@ -147,6 +153,7 @@ mod tests {
         for (lang, raw) in [
             ("ru", include_str!("../assets/i18n/ru.json")),
             ("zh", include_str!("../assets/i18n/zh.json")),
+            ("zh-TW", include_str!("../assets/i18n/zh-TW.json")),
         ] {
             let map = parse_table(raw);
             for (k, v) in &map {
@@ -244,6 +251,7 @@ mod tests {
 
         let ru = parse_table(include_str!("../assets/i18n/ru.json"));
         let zh = parse_table(include_str!("../assets/i18n/zh.json"));
+        let zh_tw = parse_table(include_str!("../assets/i18n/zh-TW.json"));
         let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut files = Vec::new();
         collect_rs(&src_dir, &mut files);
@@ -251,6 +259,7 @@ mod tests {
 
         let mut missing_ru = std::collections::BTreeSet::new();
         let mut missing_zh = std::collections::BTreeSet::new();
+        let mut missing_zh_tw = std::collections::BTreeSet::new();
         for f in files {
             let content = std::fs::read_to_string(&f).expect("read .rs");
             for key in extract_keys(&content) {
@@ -258,31 +267,44 @@ mod tests {
                     missing_ru.insert(key.clone());
                 }
                 if !zh.contains_key(&key) {
-                    missing_zh.insert(key);
+                    missing_zh.insert(key.clone());
+                }
+                if !zh_tw.contains_key(&key) {
+                    missing_zh_tw.insert(key);
                 }
             }
         }
         assert!(
-            missing_ru.is_empty() && missing_zh.is_empty(),
-            "Missing i18n keys!\n  ru.json missing ({}): {:?}\n  zh.json missing ({}): {:?}",
+            missing_ru.is_empty() && missing_zh.is_empty() && missing_zh_tw.is_empty(),
+            "Missing i18n keys!\n  ru.json missing ({}): {:?}\n  zh.json missing ({}): {:?}\n  zh-TW.json missing ({}): {:?}",
             missing_ru.len(),
             missing_ru,
             missing_zh.len(),
-            missing_zh
+            missing_zh,
+            missing_zh_tw.len(),
+            missing_zh_tw
         );
     }
 
     #[test]
-    fn ru_and_zh_tables_have_identical_key_sets() {
+    fn i18n_tables_have_identical_key_sets() {
         let ru = parse_table(include_str!("../assets/i18n/ru.json"));
         let zh = parse_table(include_str!("../assets/i18n/zh.json"));
+        let zh_tw = parse_table(include_str!("../assets/i18n/zh-TW.json"));
         let only_ru: Vec<&String> = ru.keys().filter(|k| !zh.contains_key(*k)).collect();
         let only_zh: Vec<&String> = zh.keys().filter(|k| !ru.contains_key(*k)).collect();
+        let missing_zh_tw: Vec<&String> = ru.keys().filter(|k| !zh_tw.contains_key(*k)).collect();
+        let extra_zh_tw: Vec<&String> = zh_tw.keys().filter(|k| !ru.contains_key(*k)).collect();
         assert!(
-            only_ru.is_empty() && only_zh.is_empty(),
-            "ru.json and zh.json key sets diverged! only_ru={:?}, only_zh={:?}",
+            only_ru.is_empty()
+                && only_zh.is_empty()
+                && missing_zh_tw.is_empty()
+                && extra_zh_tw.is_empty(),
+            "i18n key sets diverged! only_ru={:?}, only_zh={:?}, missing_zh_tw={:?}, extra_zh_tw={:?}",
             only_ru,
-            only_zh
+            only_zh,
+            missing_zh_tw,
+            extra_zh_tw
         );
     }
 }

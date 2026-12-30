@@ -103,6 +103,7 @@ pub fn huawei_support_url() -> String {
     match crate::i18n::resolved_lang() {
         "ru" => "https://consumer.huawei.com/ru/support/laptops/".to_string(),
         "zh" => "https://consumer.huawei.com/cn/support/laptops/".to_string(),
+        "zh-TW" => "https://consumer.huawei.com/hk/support/laptops/".to_string(),
         _ => "https://consumer.huawei.com/en/support/laptops/".to_string(),
     }
 }
